@@ -39,7 +39,7 @@ ios/MobProvision.swift
 xcuserdata/
 
 # AI assistant local config (IDE-scoped, not project-scoped)
-.trae/
+# .trae/ at project root IS committed — Trae reads it for project rules
 .workbuddy/
 
 # macOS
