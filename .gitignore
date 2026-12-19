@@ -38,5 +38,9 @@ ios/Provision.xcodeproj/
 ios/MobProvision.swift
 xcuserdata/
 
+# AI assistant local config (IDE-scoped, not project-scoped)
+.trae/
+.workbuddy/
+
 # macOS
 .DS_Store
