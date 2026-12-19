@@ -37,3 +37,23 @@ loading with `start_async/3` / `handle_async/3`), `components`, `events`,
 
 If you use [usage_rules](https://hexdocs.pm/usage_rules), `mix usage_rules.sync`
 picks up `deps/mob/usage-rules.md`.
+
+## Pre-Push Safety Checklist
+
+**Run this before every `git push`. Do not skip.**
+
+1. **No secrets or private data in diff.** Search for: API keys, tokens, real
+   Team IDs, UDIDs, Apple IDs, emails, IPs, phone numbers. Use placeholder
+   values in docs and code examples.
+2. **No hidden folders accidentally tracked.** Run `git status --short` and
+   confirm nothing under `.trae/`, `.workbuddy/`, `.vscode/`, `.idea/`,
+   `.elixir-tools/`, `.crush/`, `.tmp/` is staged.
+3. **Build passes.** `mix compile --warnings-as-errors`. If warnings exist,
+   fix them — this is a hard gate.
+4. **Tests pass.** `mix test` — the scaffold showcase failures from
+   `mob_themes` / `mob_camera` being skipped are known and acceptable, but
+   all project tests must be green.
+5. **Credo clean.** `mix credo suggest` — address any "consistency" or
+   "readability" issues introduced by your changes.
+6. **.gitignore sanity.** New generated files? New secrets? If yes, add them
+   to `.gitignore` before pushing.
