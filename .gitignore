@@ -38,9 +38,15 @@ ios/Provision.xcodeproj/
 ios/MobProvision.swift
 xcuserdata/
 
-# AI assistant local config (IDE-scoped, not project-scoped)
-# .trae/ at project root IS committed — Trae reads it for project rules
+# Hidden folders — all contain private or IDE-local data, never commit
+# (public hidden folders like .github/workflows/ are whitelisted below if needed)
+.trae/
 .workbuddy/
+.vscode/
+.idea/
+.elixir-tools/
+.crush/
+.tmp/
 
 # macOS
 .DS_Store
