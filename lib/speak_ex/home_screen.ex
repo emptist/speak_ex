@@ -21,12 +21,9 @@ defmodule SpeakEx.HomeScreen do
     theme = ThemeBar.current()
     Mob.Theme.set(ThemeBar.module_for(theme))
 
-    # Activated plugins that ship a demo screen show up here automatically —
-    # no edits needed when you add or remove one in mob.exs.
     {:ok,
      socket
      |> Mob.Socket.assign(:theme, theme)
-     |> Mob.Socket.assign(:plugin_screens, Mob.Plugins.screens())
      |> Mob.List.put_renderer(:home, &home_item/1)}
   end
 
@@ -56,11 +53,11 @@ defmodule SpeakEx.HomeScreen do
   end
 
   defp home_items(assigns) do
-    [{:header, assigns.theme, assigns.plugin_screens}] ++
+    [{:header, assigns.theme}] ++
       Enum.map(component_card_pairs(), &{:pair, &1}) ++ [:credits]
   end
 
-  defp home_item({:header, theme, plugin_screens}) do
+  defp home_item({:header, theme}) do
     %{
       type: :column,
       props: %{fill_width: true},
@@ -69,10 +66,6 @@ defmodule SpeakEx.HomeScreen do
         gap(16),
         title_row(theme),
         gap(24),
-        Kit.section_label("Demos & Device"),
-        gap(10),
-        Kit.grid(demo_buttons(plugin_screens)),
-        gap(28),
         Kit.section_label("Components"),
         gap(12)
       ]
@@ -152,20 +145,6 @@ defmodule SpeakEx.HomeScreen do
     Kit.component_card(preview, e.name, e.category, {:open_component, e.slug})
   end
 
-  defp demo_buttons(plugin_screens) do
-    [
-      Kit.compact_button("Text Input", :open_text),
-      Kit.compact_button("Rock Paper Scissors", :open_list),
-      Kit.compact_button("Roll Dice", :open_dice),
-      Kit.compact_button("WebView", :open_webview),
-      Kit.compact_button("Audio", :open_audio),
-      Kit.compact_button("Storage", :open_storage)
-    ] ++
-      Enum.map(plugin_screens, fn %{default_route: route} ->
-        Kit.compact_button(plugin_label(route), route)
-      end)
-  end
-
   defp title_row(theme) do
     %{
       type: :row,
@@ -208,48 +187,9 @@ defmodule SpeakEx.HomeScreen do
     {:noreply, socket}
   end
 
-  def handle_info({:tap, :open_text}, socket),
-    do: {:noreply, Mob.Socket.push_screen(socket, SpeakEx.TextScreen)}
-
-  def handle_info({:tap, :open_list}, socket),
-    do: {:noreply, Mob.Socket.push_screen(socket, SpeakEx.ListScreen)}
-
-  def handle_info({:tap, :open_dice}, socket),
-    do: {:noreply, Mob.Socket.push_screen(socket, SpeakEx.DiceScreen)}
-
-  def handle_info({:tap, :open_webview}, socket),
-    do: {:noreply, Mob.Socket.push_screen(socket, SpeakEx.WebViewScreen)}
-
-  def handle_info({:tap, :open_audio}, socket),
-    do: {:noreply, Mob.Socket.push_screen(socket, SpeakEx.AudioScreen)}
-
-  def handle_info({:tap, :open_storage}, socket),
-    do: {:noreply, Mob.Socket.push_screen(socket, SpeakEx.StorageScreen)}
-
-  # Plugin demo screens are tagged by their route string (see demo_buttons/1).
-  def handle_info({:tap, route}, socket) when is_binary(route) do
-    case Enum.find(socket.assigns.plugin_screens, &(&1.default_route == route)) do
-      %{module: mod} -> {:noreply, Mob.Socket.push_screen(socket, mod)}
-      nil -> {:noreply, socket}
-    end
-  end
-
   def handle_info(_message, socket), do: {:noreply, socket}
 
   # ── Helpers ─────────────────────────────────────────────────────────────────
-
-  # "/mob_camera/demo" -> "Camera". Falls back gracefully for any route shape.
-  defp plugin_label(route) do
-    route
-    |> String.trim_leading("/")
-    |> String.split("/")
-    |> List.first()
-    |> to_string()
-    |> String.replace_prefix("mob_", "")
-    |> String.replace("_", " ")
-    |> String.split()
-    |> Enum.map_join(" ", &String.capitalize/1)
-  end
 
   defp gap(size), do: %{type: :spacer, props: %{size: size}, children: []}
 

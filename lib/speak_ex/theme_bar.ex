@@ -17,9 +17,7 @@ defmodule SpeakEx.ThemeBar do
 
   @themes [
     %{key: :light, icon: "☀️", label: "Light", module: Mob.Theme.Light},
-    %{key: :dark, icon: "🌙", label: "Dark", module: Mob.Theme.Dark},
-    %{key: :material3, icon: "🎨", label: "Material", module: MobThemes.Material3},
-    %{key: :glass, icon: "🧊", label: "Glass", module: MobThemes.ObsidianGlass}
+    %{key: :dark,  icon: "🌙", label: "Dark",  module: Mob.Theme.Dark}
   ]
 
   @doc "The theme options (key, icon, label, module)."

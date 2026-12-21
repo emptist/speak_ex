@@ -38,11 +38,11 @@ defmodule SpeakEx.HomeScreenTest do
     assert_renderable(expanded(view), extra: [:canvas])
   end
 
-  test "shows the demos section, the components grid and the credit" do
+  test "shows the SpeakEx title, the components grid and the credit" do
     view = mount_screen(HomeScreen)
     text = String.downcase(text(expanded(view)))
 
-    assert text =~ "demos & device"
+    assert text =~ "speakex"
     assert text =~ "components"
     assert text =~ "mishka.tools/chelekom"
   end
@@ -57,7 +57,7 @@ defmodule SpeakEx.HomeScreenTest do
   end
 
   test "the theme selector switches (and persists) the theme" do
-    for key <- [:light, :material3, :glass, :dark] do
+    for key <- [:light, :dark] do
       view = HomeScreen |> mount_screen() |> render_info({:tap, {:set_theme, key}})
       assert assigns(view).theme == key
       assert SpeakEx.ThemeBar.current() == key

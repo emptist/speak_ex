@@ -385,7 +385,8 @@ defmodule SpeakEx.ShowcaseTest do
 
     test "standalone example triggers are full-width, not weight (so they don't collapse)" do
       view = mount_screen(ComponentScreen, %{slug: :drawer})
-      open_sheet = find(view, :button, text: "Open the sheet")
+      # MishkaDrawer.trigger/2 returns a :box with id from test_id option.
+      open_sheet = find(view, :box, id: "sheet-open")
 
       assert open_sheet.props.fill_width == true
       refute Map.has_key?(open_sheet.props, :weight)
