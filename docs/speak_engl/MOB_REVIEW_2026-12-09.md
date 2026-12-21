@@ -376,7 +376,7 @@ Initially `xcrun devicectl` showed the physical iPhone
 error 4016. `mix deploy --native ...` stopped at:
 
 ```text
-** (Mix) No connected device matched "00008030-001570D90EA3802E".
+** (Mix) No connected device matched "YOUR_IPHONE_UDID".
 ```
 
 After the owner connected and unlocked the phone, `idevice_id -l`,
@@ -402,7 +402,7 @@ sandbox/provenance pattern, but the precise denial mechanism was not traced.
 `crypto.app` was absent when inspected afterward, suggesting partial cleanup.
 
 The provisioning profile in use expires **2026-12-16** and targets
-`974M85JNL5.com.ex.coach`; it was not expired at review time.
+`com.example.coach`; it was not expired at review time.
 
 ### Attempt 3 — native install succeeded; root screen crashed
 

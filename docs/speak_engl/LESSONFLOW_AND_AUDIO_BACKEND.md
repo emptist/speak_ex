@@ -215,7 +215,7 @@ cd platforms/desktop && ASSETS_PATH=../../assets gleam run -m desktop
 cd platforms/desktop && gleam run -m desktop
 
 # iPhone — deploys small sample bundle
-cd platforms/coach_spike && mix deploy --ios --device 00008030-001570D90EA3802E
+cd platforms/coach_spike && mix deploy --ios --device YOUR_IPHONE_UDID
 ```
 
 ---

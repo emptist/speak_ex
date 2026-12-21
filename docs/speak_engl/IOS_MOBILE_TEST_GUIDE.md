@@ -50,7 +50,7 @@ adapter 2 end-to-end.
 | Xcode | **15+** | ✅ Xcode 27.2 works |
 | Elixir | **1.19+** | ✅ 1.20.4 works |
 | iPhone iOS | **13+** (iOS 16+ for Developer Mode) | ✅ iOS 27.0.1 |
-| Apple Developer account | **Free** (7-day profile; re-run `mix mob.provision`) | ✅ jigme0023@icloud.com (free) |
+| Apple Developer account | **Free** (7-day profile; re-run `mix mob.provision`) | ✅ your@email.com (free) |
 | Zig | **0.17.0 exactly for Mob 0.9.42** | ✅ Official 0.17.0 tarball verified on 2026-12-14; the old 0.17.1 note below applies only to Mob 0.9.27 |
 
 ---
