@@ -50,3 +50,10 @@ xcuserdata/
 
 # macOS
 .DS_Store
+
+# Hard-linked runtime assets
+# priv/assets/ content is hard-linked from speak_engl/assets/ (source-of-truth).
+# NOT committed — same inode on both sides, binary mp3s would bloat the repo.
+# After fresh clone, hard-link each file individually into priv/assets/.
+# Folders cannot be hard-linked — create matching subdirs first, then `ln` each file.
+priv/assets/
