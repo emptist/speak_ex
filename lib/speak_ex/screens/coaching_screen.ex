@@ -31,6 +31,7 @@ defmodule SpeakEx.Screens.CoachingScreen do
   use Mob.Screen
 
   alias SpeakEx.Material.Loader
+  alias SpeakEx.StudyHistoryStore
 
   def mount(%{lesson_id: lesson_id}, _session, socket) do
     manifest = load_manifest(lesson_id)
@@ -60,6 +61,13 @@ defmodule SpeakEx.Screens.CoachingScreen do
   def turn_complete(socket) do
     # R2.5: Mob.Speech.record → STT → compare
     next_idx = socket.assigns.turn_index + 1
+
+    # Record study progress for resume
+    StudyHistoryStore.record_studied_lesson(
+      socket.assigns.lesson_id,
+      socket.assigns.lesson_id,
+      false
+    )
 
     socket
     |> Mob.Audio.stop_playback()
