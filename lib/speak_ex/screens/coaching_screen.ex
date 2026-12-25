@@ -47,9 +47,14 @@ defmodule SpeakEx.Screens.CoachingScreen do
 
   # ── State transitions ────────────────────────────────────────────────────
 
-  @doc "R2.5: Mob.Audio.play will go here."
+  @doc "Play the current turn's audio clip via Mob.Audio."
   def start(socket) do
-    Mob.Socket.assign(socket, :phase, :playing)
+    current = current_turn(socket)
+    audio_path = turn_audio_path(socket.assigns.lesson_id, current.audio_file)
+
+    socket
+    |> Mob.Audio.play(audio_path)
+    |> Mob.Socket.assign(:phase, :playing)
   end
 
   def turn_complete(socket) do
@@ -57,6 +62,7 @@ defmodule SpeakEx.Screens.CoachingScreen do
     next_idx = socket.assigns.turn_index + 1
 
     socket
+    |> Mob.Audio.stop_playback()
     |> Mob.Socket.assign(:turn_index, next_idx)
     |> Mob.Socket.assign(:phase, :idle)
   end
@@ -194,6 +200,18 @@ defmodule SpeakEx.Screens.CoachingScreen do
     {:noreply, turn_complete(socket)}
   end
 
+  def handle_info({:audio, :playback_finished, _meta}, socket) do
+    # Auto-advance when the clip finishes playing
+    {:noreply, turn_complete(socket)}
+  end
+
+  def handle_info({:audio, :playback_error, %{reason: reason}}, socket) do
+    # Gracefully degrade — still advance the turn so the learner can continue
+    require Logger
+    Logger.warning("playback error: #{inspect(reason)}")
+    {:noreply, turn_complete(socket)}
+  end
+
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   # ── Helpers ───────────────────────────────────────────────────────────────
@@ -235,6 +253,11 @@ defmodule SpeakEx.Screens.CoachingScreen do
     path = Path.join([:code.priv_dir(:speak_ex), "assets", "transcripts", "#{lesson_id}.txt"])
     {:ok, dialogue} = Loader.parse_dialogue(path)
     Loader.to_lesson(dialogue)
+  end
+
+  @doc "Build the full path to a turn's mp3 file. Public for testing."
+  def turn_audio_path(lesson_id, audio_file) do
+    Path.join([:code.priv_dir(:speak_ex), "assets", "split", lesson_id, audio_file])
   end
 
   defp gap(size), do: %{type: :spacer, props: %{size: size}, children: []}

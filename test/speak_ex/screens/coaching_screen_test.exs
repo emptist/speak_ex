@@ -41,4 +41,14 @@ defmodule SpeakEx.Screens.CoachingScreenTest do
     # GAS0001 split dir may or may not have manifest; either way it returns a map
     assert is_list(result.turns)
   end
+
+  test "turn_audio_path/2 builds correct priv path" do
+    path = CoachingScreen.turn_audio_path("RES0203", "turn_0000.mp3")
+    assert path =~ "split/RES0203/turn_0000.mp3"
+  end
+
+  test "turn_audio_path/2 file actually exists on disk" do
+    path = CoachingScreen.turn_audio_path("RES0203", "turn_0000.mp3")
+    assert File.exists?(path), "expected audio file at #{path}"
+  end
 end
