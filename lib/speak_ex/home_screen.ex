@@ -53,8 +53,34 @@ defmodule SpeakEx.HomeScreen do
   end
 
   defp home_items(assigns) do
-    [{:header, assigns.theme}] ++
+    [{:header, assigns.theme}, :start_coaching] ++
       Enum.map(component_card_pairs(), &{:pair, &1}) ++ [:credits]
+  end
+
+  defp home_item(:start_coaching) do
+    %{
+      type: :box,
+      props: %{
+        fill_width: true,
+        padding: :space_md,
+        margin_bottom: 16,
+        background: :primary,
+        on_tap: {:start_coaching, nil}
+      },
+      children: [
+        %{
+          type: :text,
+          props: %{
+            text: "Start Speaking Practice →",
+            text_size: :lg,
+            text_color: :on_primary,
+            font_weight: "medium",
+            text_align: "center"
+          },
+          children: []
+        }
+      ]
+    }
   end
 
   defp home_item({:header, theme}) do
@@ -180,6 +206,10 @@ defmodule SpeakEx.HomeScreen do
 
   def handle_info({:tap, {:open_component, slug}}, socket) do
     {:noreply, Mob.Socket.push_screen(socket, Showcase.ComponentScreen, %{slug: slug})}
+  end
+
+  def handle_info({:tap, :start_coaching}, socket) do
+    {:noreply, Mob.Socket.push_screen(socket, SpeakEx.Screens.CoursePicker, %{})}
   end
 
   def handle_info({:tap, :open_mishka}, socket) do
