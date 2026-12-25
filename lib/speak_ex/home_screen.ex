@@ -14,6 +14,7 @@ defmodule SpeakEx.HomeScreen do
 
   alias SpeakEx.{Showcase, ThemeBar}
   alias SpeakEx.Showcase.Kit
+  alias SpeakEx.StudyHistoryStore
 
   @mishka_url "https://mishka.tools/chelekom"
 
@@ -21,9 +22,12 @@ defmodule SpeakEx.HomeScreen do
     theme = ThemeBar.current()
     Mob.Theme.set(ThemeBar.module_for(theme))
 
+    resume = StudyHistoryStore.resume_point()
+
     {:ok,
      socket
      |> Mob.Socket.assign(:theme, theme)
+     |> Mob.Socket.assign(:resume, resume)
      |> Mob.List.put_renderer(:home, &home_item/1)}
   end
 
@@ -53,8 +57,62 @@ defmodule SpeakEx.HomeScreen do
   end
 
   defp home_items(assigns) do
-    [{:header, assigns.theme}, :start_coaching] ++
+    header = {:header, assigns.theme}
+    start_item = :start_coaching
+    resume_item =
+      case assigns.resume do
+        {_book_id, lesson_id} -> {:resume, lesson_id}
+        nil -> nil
+      end
+
+    items = [header] ++ [resume_item, start_item] |> Enum.filter(& &1)
+
+    items ++
       Enum.map(component_card_pairs(), &{:pair, &1}) ++ [:credits]
+  end
+
+  defp home_item({:resume, lesson_id}) do
+    %{
+      type: :box,
+      props: %{
+        fill_width: true,
+        padding: :space_md,
+        margin_bottom: 12,
+        background: :surface_variant,
+        border_radius: 12,
+        on_tap: {:resume_lesson, lesson_id}
+      },
+      children: [
+        %{
+          type: :row,
+          props: %{fill_width: true, align: :center},
+          children: [
+            %{
+              type: :column,
+              props: %{fill_width: true},
+              children: [
+                %{
+                  type: :text,
+                  props: %{text: "Resume Practice", text_size: :sm, text_color: :muted},
+                  children: []
+                },
+                gap(2),
+                %{
+                  type: :text,
+                  props: %{text: lesson_id, text_size: :lg, text_color: :on_surface, font_weight: "medium"},
+                  children: []
+                }
+              ]
+            },
+            %{
+              type: :text,
+              props: %{text: "▶", text_size: :xl, text_color: :primary},
+              children: []
+            }
+          ]
+        }
+      ]
+    }
   end
 
   defp home_item(:start_coaching) do
@@ -210,6 +268,10 @@ defmodule SpeakEx.HomeScreen do
 
   def handle_info({:tap, :start_coaching}, socket) do
     {:noreply, Mob.Socket.push_screen(socket, SpeakEx.Screens.CoursePicker, %{})}
+  end
+
+  def handle_info({:tap, {:resume_lesson, lesson_id}}, socket) do
+    {:noreply, Mob.Socket.push_screen(socket, SpeakEx.Screens.CoachingScreen, %{lesson_id: lesson_id})}
   end
 
   def handle_info({:tap, :open_mishka}, socket) do
