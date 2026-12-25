@@ -106,9 +106,8 @@ defmodule SpeakEx.Screens.LessonPicker do
     }
   end
 
-  def handle_info({:tap, {:lesson_selected, _id}}, socket) do
-    # R2 will push the CoachingScreen here. For now, log and stay.
-    {:noreply, socket}
+  def handle_info({:tap, {:lesson_selected, id}}, socket) do
+    {:noreply, Mob.Socket.push_screen(socket, SpeakEx.Screens.CoachingScreen, %{lesson_id: id})}
   end
 
   def handle_info(_msg, socket), do: {:noreply, socket}
