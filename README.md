@@ -41,16 +41,31 @@ mix mob.deploy --ios --device "$DEVICE_ID"
 
 ```
 speak_ex/
-├── lib/speak_ex/                 # Elixir business code (all UI + domain + storage)
+├── lib/speak_ex/
 │   ├── app.ex                    # Mob.App entry point
-│   ├── home_screen.ex            # Home screen
+│   ├── home_screen.ex            # Home screen (Start button + Resume card)
 │   ├── theme_bar.ex              # Theme bar
-│   ├── showcase/                 # mob_mishka component showcase (scaffold, safe to delete)
-│   └── ...
+│   ├── domain/
+│   │   ├── safe_decode.ex         # ETF magic byte + decode boundary
+│   │   ├── course.ex              # Course / Dialogue / Turn / Lesson / Phrase structs
+│   │   └── study_history.ex      # StudyHistory.Event + resume logic (pure)
+│   ├── storage/
+│   │   └── etf_store.ex          # Length-prefixed append-only ETF frame store
+│   ├── material/
+│   │   └── loader.ex              # Parse transcripts → Dialogue / Lesson structs
+│   ├── screens/
+│   │   ├── course_picker.ex       # Step 1: pick a clinical category
+│   │   ├── lesson_picker.ex       # Step 2: pick a lesson in that category
+│   │   └── coaching_screen.ex    # Active coaching loop (audio playback)
+│   ├── study_history_store.ex     # Wire-up: StudyHistory domain ↔ EtfStore
+│   ├── showcase/                 # mob_mishka component showcase
+│   └── repo.ex                   # Ecto SQLite3 (kept for future features)
+├── priv/assets/
+│   ├── transcripts/              # 272 dialogue .txt files (hard-linked from speak_engl)
+│   └── split/                    # 10,938 turn-level mp3 + manifest.etf files
 ├── test/                         # ExUnit tests
-├── ios/  android/                # Native templates (mix mob.new generated, rarely touched)
-├── mob.exs                       # Mob plugins / styles / permissions config
-├── priv/repo/migrations/         # ETF storage migrations
+├── ios/  android/                # Native templates (mix mob.new generated)
+├── docs/                         # Architecture docs + ADRs
 └── mix.exs
 ```
 
@@ -62,11 +77,13 @@ No `src/`, no `gleam.toml`, no dual ebin mirroring — pure Elixir, one toolchai
 
 ## Current Status
 
-- ✅ `mix mob.new speak_ex` scaffold complete
-- ✅ Path deps point to speak_engl's local hex cache (mob 0.9.42 / mob_mishka 0.2.1)
-- ✅ `mix compile --warnings-as-errors` passes
-- ⚠️ `mix test` 63/65 — two failures come from scaffold showcase (depends on mob_themes / mob_camera which are skipped for now). Cleaned up or enabled in a follow-up session.
-- ⏳ Business logic (Book · Lesson native selectors, ETF persistence, resume-last-session hook) coming next, test-first.
+- ✅ **Full coaching loop** — CoursePicker → LessonPicker → CoachingScreen
+- ✅ **Real audio playback** — Mob.Audio plays turn-level mp3 from `split/{ID}/`
+- ✅ **Study history persistence** — ETF append-only store, auto-resume on app start
+- ✅ **Material loader** — parses 272 transcripts into Course/Lesson/Phrase domain structs
+- ✅ **108/108 tests passing**, zero compile warnings
+- ✅ `priv/assets/` hard-linked from speak_engl (not committed — `.gitignore`d)
+- ⏳ **R4 next** — Real device iOS deploy + STT scoring (mob_speech plugin)
 
 ## Architecture Decision Records
 
